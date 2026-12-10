@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>專屬網址管理員</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --container-bg: #1e1e1e;
+            --border-color: #444444;
+            --input-bg: #2d2d2d;
+            --input-text: #e0e0e0;
+            --primary-btn: #27ae60;
+            --primary-hover: #2ecc71;
+            --secondary-btn: #2980b9;
+            --secondary-hover: #3498db;
+            --danger-btn: #c0392b;
+            --danger-hover: #e74c3c;
+            --link-color: #5dade2;
+            --hint-color: #aaaaaa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            font-size: 18px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--link-color);
+            margin-bottom: 10px;
+        }
+
+        .status-bar {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            padding: 20px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 16px;
+            color: var(--hint-color);
+        }
+
+        input[type="text"], input[type="url"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 18px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--link-color);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            transition: background-color 0.2s;
+        }
+
+        .btn-add {
+            background-color: var(--primary-btn);
+            width: 100%;
+        }
+        .btn-add:hover { background-color: var(--primary-hover); }
+
+        .btn-sync {
+            background-color: var(--secondary-btn);
+            font-size: 15px;
+            padding: 8px 14px;
+        }
+        .btn-sync:hover { background-color: var(--secondary-hover); }
+
+        .btn-del {
+            background-color: var(--danger-btn);
+            font-size: 15px;
+            padding: 6px 12px;
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+        .btn-del:hover { background-color: var(--danger-hover); }
+
+        .btn-logout {
+            background-color: #555555;
+            font-size: 14px;
+            padding: 6px 12px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .btn-logout:hover { background-color: #777777; }
+
+        .hint-box {
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-top: 18px;
+            font-size: 15px;
+            color: var(--hint-color);
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .link-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 10px;
+            border-bottom: 1px solid #2c2c2c;
+        }
+        .link-item:last-child { border-bottom: none; }
+
+        .link-item a {
+            color: var(--link-color);
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: bold;
+            word-break: break-all;
+        }
+        .link-item a:hover { text-decoration: underline; }
+
+        .auth-panel {
+            border: 1px solid #3d566e;
+        }
+        .auth-toggle {
+            background: none;
+            border: none;
+            color: var(--hint-color);
+            cursor: pointer;
+            font-size: 15px;
+            text-decoration: underline;
+            display: block;
+            margin: 0 auto 15px auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>專屬網址管理員</h1>
+    <div class="status-bar">
+        <span id="statusBadge" class="status-badge">⚪ 等待驗證金鑰</span>
+    </div>
+
+    <button class="auth-toggle" onclick="toggleAuthPanel()">⚙️ GitHub 私人資料庫連線設定</button>
+
+    <div id="authPanel" class="container auth-panel" style="display: none;">
+        <div class="form-group">
+            <label>GitHub 帳號名稱 (Owner)</label>
+            <input type="text" id="ghOwner" value="wu0205n" placeholder="例如：wu0205n">
+        </div>
+        <div class="form-group">
+            <label>私人資料庫名稱 (Private Repo)</label>
+            <input type="text" id="ghRepo" value="My_Private_DB" placeholder="例如：My_Private_DB">
+        </div>
+        <div class="form-group">
+            <label>GitHub Personal Access Token (僅存於本機瀏覽器)</label>
+            <input type="password" id="ghToken" placeholder="貼上 github_pat_... 或 ghp_...">
+        </div>
+        <button class="btn btn-add" style="background-color: var(--secondary-btn);" onclick="saveAuthAndLoad()">儲存設定並連線同步</button>
+        <button class="btn btn-logout" onclick="clearAuth()">清除本機 Token（登出此裝置）</button>
+    </div>
+
+    <div id="mainWorkspace" style="display: none;">
+        <div class="container">
+            <div class="form-group">
+                <input type="text" id="linkName" placeholder="輸入網址名稱 (例如：Google)">
+            </div>
+            <div class="form-group">
+                <input type="url" id="linkUrl" placeholder="輸入網址 URL (例如：https://www.google.com)">
+            </div>
+            <button class="btn btn-add" onclick="addLink()">新增網址並同步雲端</button>
+
+            <div class="hint-box">
+                💡 <strong>背景開啟秘訣：</strong><br>
+                1. 電腦瀏覽器按住鍵盤 <strong>Ctrl 鍵 + 滑鼠左鍵</strong> 點擊，或直接點擊 <strong>滑鼠中鍵（滾輪）</strong>，即可在背景開啟新分頁。<br>
+                2. 手機版點擊直接在瀏覽器新分頁開啟。
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="list-header">
+                <strong style="font-size: 20px;">已儲存網址清單</strong>
+                <button class="btn btn-sync" onclick="fetchLinks()">重新整理雲端</button>
+            </div>
+            <div id="linkList">
+                <div style="text-align: center; color: var(--hint-color); padding: 20px;">尚未載入資料</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FILE_PATH = 'links.json';
+        let linksData = [];
+        let currentFileSha = null;
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binString = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binString += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binString);
+        }
+
+        function base64ToUtf8(base64) {
+            const binString = atob(base64.replace(/\s/g, ''));
+            const bytes = new Uint8Array(binString.length);
+            for (let i = 0; i < binString.length; i++) {
+                bytes[i] = binString.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        function setStatus(text, color = '#e0e0e0') {
+            const badge = document.getElementById('statusBadge');
+            badge.textContent = text;
+            badge.style.color = color;
+        }
+
+        function toggleAuthPanel() {
+            const panel = document.getElementById('authPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function getConfig() {
+            return {
+                owner: localStorage.getItem('gh_owner') || 'wu0205n',
+                repo: localStorage.getItem('gh_repo') || 'My_Private_DB',
+                token: localStorage.getItem('gh_token') || ''
+            };
+        }
+
+        function saveAuthAndLoad() {
+            const owner = document.getElementById('ghOwner').value.trim();
+            const repo = document.getElementById('ghRepo').value.trim();
+            const token = document.getElementById('ghToken').value.trim();
+
+            if (!owner || !repo || !token) {
+                alert('請完整填寫帳號、儲存庫名稱與 Token！');
+                return;
+            }
+
+            localStorage.setItem('gh_owner', owner);
+            localStorage.setItem('gh_repo', repo);
+            localStorage.setItem('gh_token', token);
+
+            document.getElementById('authPanel').style.display = 'none';
+            fetchLinks();
+        }
+
+        function clearAuth() {
+            if (!confirm('確定要清除此裝置儲存的 Token 並鎖定畫面嗎？')) return;
+            localStorage.removeItem('gh_token');
+            document.getElementById('ghToken').value = '';
+            linksData = [];
+            currentFileSha = null;
+            document.getElementById('mainWorkspace').style.display = 'none';
+            document.getElementById('authPanel').style.display = 'block';
+            setStatus('🔒 已清除金鑰，請重新驗證', '#f39c12');
+        }
+
+        async function fetchLinks() {
+            const cfg = getConfig();
+            const workspace = document.getElementById('mainWorkspace');
+
+            if (!cfg.token) {
+                workspace.style.display = 'none';
+                document.getElementById('authPanel').style.display = 'block';
+                setStatus('🔒 未驗證身分（僅限本人使用）', '#f39c12');
+                return;
+            }
+
+            setStatus('🔄 正在驗證並從 GitHub 私人庫同步...', '#3498db');
+            const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}?t=${Date.now()}`;
+
+            try {
+                const res = await fetch(apiUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+
+                if (res.status === 404) {
+                    linksData = [];
+                    currentFileSha = null;
+                    workspace.style.display = 'block';
+                    renderLinks();
+                    setStatus('🟢 驗證通過｜雲端已連線（尚無資料）', '#2ecc71');
+                    return;
+                }
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status} - 金鑰無效或無存取權限`);
+                }
+
+                const data = await res.json();
+                currentFileSha = data.sha;
+                const decodedStr = base64ToUtf8(data.content);
+                linksData = JSON.parse(decodedStr);
+                workspace.style.display = 'block';
+                renderLinks();
+                setStatus('🟢 驗證通過｜雲端已同步', '#2ecc71');
+            } catch (err) {
+                console.error(err);
+                workspace.style.display = 'none';
+                document.getElementById('authPanel').style.display = 'block';
+                setStatus('❌ 驗證失敗：' + err.message, '#e74c3c');
+            }
+        }
+
+        async function pushLinks(newLinks, actionMsg) {
+            const cfg = getConfig();
+            if (!cfg.token) {
+                alert('請先完成 GitHub Token 驗證！');
+                return;
+            }
+
+            setStatus('⏳ 正在寫入雲端...', '#f39c12');
+            const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}`;
+            const jsonStr = JSON.stringify(newLinks, null, 2);
+            const base64Content = utf8ToBase64(jsonStr);
+
+            const bodyPayload = {
+                message: actionMsg || 'Update links.json',
+                content: base64Content
+            };
+            if (currentFileSha) {
+                bodyPayload.sha = currentFileSha;
+            }
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(bodyPayload)
+                });
+
+                if (!res.ok) {
+                    throw new Error(`寫入失敗 (HTTP ${res.status})`);
+                }
+
+                const result = await res.json();
+                currentFileSha = result.content.sha;
+                linksData = newLinks;
+                renderLinks();
+                setStatus('🟢 驗證通過｜雲端已同步', '#2ecc71');
+            } catch (err) {
+                console.error(err);
+                setStatus('❌ 儲存失敗：' + err.message, '#e74c3c');
+                alert('雲端儲存失敗，請檢查網路或重新整理後再試。');
+            }
+        }
+
+        function renderLinks() {
+            const listDiv = document.getElementById('linkList');
+            if (!linksData || linksData.length === 0) {
+                listDiv.innerHTML = '<div style="text-align: center; color: var(--hint-color); padding: 20px;">目前清單為空，請在上方新增網址。</div>';
+                return;
+            }
+
+            listDiv.innerHTML = '';
+            linksData.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'link-item';
+
+                const a = document.createElement('a');
+                a.href = item.url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = item.name;
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'btn btn-del';
+                delBtn.textContent = '刪除';
+                delBtn.onclick = () => deleteLink(index);
+
+                row.appendChild(a);
+                row.appendChild(delBtn);
+                listDiv.appendChild(row);
+            });
+        }
+
+        function addLink() {
+            const nameInput = document.getElementById('linkName');
+            const urlInput = document.getElementById('linkUrl');
+            const name = nameInput.value.trim();
+            let url = urlInput.value.trim();
+
+            if (!name || !url) {
+                alert('請輸入網址名稱與 URL！');
+                return;
+            }
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            const updated = [...linksData, { name, url }];
+            nameInput.value = '';
+            urlInput.value = '';
+            pushLinks(updated, `Add link: ${name}`);
+        }
+
+        function deleteLink(index) {
+            const target = linksData[index];
+            if (!confirm(`確定要刪除「${target.name}」嗎？`)) return;
+            const updated = linksData.filter((_, i) => i !== index);
+            pushLinks(updated, `Delete link: ${target.name}`);
+        }
+
+        document.getElementById('linkUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addLink();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const cfg = getConfig();
+            document.getElementById('ghOwner').value = cfg.owner;
+            document.getElementById('ghRepo').value = cfg.repo;
+            document.getElementById('ghToken').value = cfg.token;
+            fetchLinks();
+        });
+    </script>
+</body>
+</html>
