@@ -6,226 +6,396 @@
     <title>網站捷徑</title>
     <style>
         :root {
-            --bg-color: #121212;
-            --text-color: #e0e0e0;
-            --container-bg: #1e1e1e;
-            --border-color: #444444;
-            --input-bg: #2d2d2d;
-            --input-text: #e0e0e0;
-            --primary-btn: #27ae60;
-            --primary-hover: #2ecc71;
-            --secondary-btn: #2980b9;
-            --secondary-hover: #3498db;
-            --danger-btn: #c0392b;
-            --danger-hover: #e74c3c;
-            --link-color: #5dade2;
-            --hint-color: #aaaaaa;
+            color-scheme: dark;
+            --bg: #0d0f12;
+            --surface: #15181e;
+            --surface-2: #1c2028;
+            --border: #252a34;
+            --border-strong: #323946;
+            --text: #f1f5f9;
+            --muted: #8b95a5;
+            --accent: #60a5fa;
+            --accent-hover: #3b82f6;
+            --green: #34d399;
+            --red: #f87171;
+            --red-bg: rgba(248, 113, 113, 0.12);
+            --amber: #fbbf24;
+            --radius: 10px;
+            --radius-sm: 7px;
         }
 
+        * { box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            max-width: 800px;
+            margin: 0;
+            padding: 20px 16px 40px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 720px;
             margin: 0 auto;
-            padding: 20px;
-            line-height: 1.6;
-            font-size: 18px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
         }
 
         h1 {
-            text-align: center;
-            color: var(--link-color);
-            margin-bottom: 10px;
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
         }
 
-        .status-bar {
-            text-align: center;
-            margin-bottom: 16px;
-            font-size: 15px;
-            font-weight: bold;
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
         }
 
-        .status-badge {
-            display: inline-block;
-            padding: 4px 14px;
-            border-radius: 20px;
-            background-color: var(--container-bg);
-            border: 1px solid var(--border-color);
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 10px;
+            height: 36px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--muted);
+            white-space: nowrap;
         }
 
-        .container {
-            background-color: var(--container-bg);
-            padding: 20px 25px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            margin-bottom: 20px;
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            flex-shrink: 0;
         }
 
-        .form-group {
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .icon-btn:hover {
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+        .icon-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .icon-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
             margin-bottom: 14px;
         }
 
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 6px;
-            font-size: 15px;
-            color: var(--hint-color);
+        .auth-panel {
+            border-color: var(--border-strong);
         }
 
-        input[type="text"], input[type="url"], input[type="password"] {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            background-color: var(--input-bg);
-            color: var(--input-text);
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 18px;
+        .auth-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 10px;
+            margin-bottom: 12px;
         }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        input[type="password"] {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 16px;
+            transition: border-color 0.15s;
+        }
+
+        input::placeholder { color: #5b6472; }
 
         input:focus {
             outline: none;
-            border-color: var(--link-color);
+            border-color: var(--accent);
+        }
+
+        .auth-actions {
+            display: flex;
+            gap: 10px;
         }
 
         .btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 44px;
+            padding: 0 18px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 600;
             cursor: pointer;
-            font-size: 18px;
-            font-weight: bold;
-            color: white;
-            transition: background-color 0.2s;
+            white-space: nowrap;
+            transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
         }
 
-        .btn-add {
-            background-color: var(--primary-btn);
-            width: 100%;
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
-        .btn-add:hover { background-color: var(--primary-hover); }
 
-        .btn-sync {
-            background-color: var(--secondary-btn);
-            font-size: 15px;
-            padding: 8px 14px;
+        .btn-primary {
+            background: var(--accent);
+            color: #09101a;
         }
-        .btn-sync:hover { background-color: var(--secondary-hover); }
-
-        .btn-del {
-            background-color: var(--danger-btn);
-            font-size: 15px;
-            padding: 6px 12px;
-            flex-shrink: 0;
-            margin-left: 12px;
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            color: #ffffff;
         }
-        .btn-del:hover { background-color: var(--danger-hover); }
 
-        .btn-logout {
-            background-color: #555555;
-            font-size: 14px;
-            padding: 6px 12px;
-            margin-top: 10px;
-            width: 100%;
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--muted);
         }
-        .btn-logout:hover { background-color: #777777; }
+        .btn-ghost:hover:not(:disabled) {
+            border-color: var(--border-strong);
+            color: var(--text);
+            background: var(--surface-2);
+        }
 
-        .list-header {
+        .auth-actions .btn-primary { flex: 1; }
+
+        .add-row {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr auto;
+            gap: 10px;
+        }
+
+        .list-card {
+            padding: 6px;
+        }
+
+        .link-row {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 10px;
+            justify-content: space-between;
+            gap: 8px;
+            border-radius: var(--radius-sm);
+            transition: background 0.15s;
+        }
+        .link-row:hover {
+            background: var(--surface-2);
+        }
+        .link-row + .link-row {
+            border-top: 1px solid var(--border);
         }
 
-        .link-item {
+        .link-main {
+            flex: 1;
+            min-width: 0;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 8px;
-            border-bottom: 1px solid #2c2c2c;
-        }
-        .link-item:last-child { border-bottom: none; }
-
-        .link-item a {
-            color: var(--link-color);
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 10px;
             text-decoration: none;
-            font-size: 20px;
-            font-weight: bold;
-            word-break: break-all;
+            color: var(--text);
         }
-        .link-item a:hover { text-decoration: underline; }
 
-        .auth-panel {
-            border: 1px solid #3d566e;
+        .link-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
-        .auth-toggle {
-            background: none;
+        .link-row:hover .link-name {
+            color: var(--accent);
+        }
+
+        .link-host {
+            font-size: 12px;
+            color: var(--muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .del-btn {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            margin-right: 4px;
             border: none;
-            color: var(--hint-color);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--muted);
+            font-size: 20px;
+            line-height: 1;
             cursor: pointer;
-            font-size: 15px;
-            text-decoration: underline;
-            display: block;
-            margin: 0 auto 14px auto;
+            transition: background 0.15s, color 0.15s;
+        }
+        .del-btn:hover:not(:disabled) {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 28px 12px;
+            font-size: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(16px);
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: #232834;
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 100;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 14px 12px 32px; }
+            .auth-grid { grid-template-columns: 1fr; }
+            .add-row { grid-template-columns: 1fr; }
+            .add-row .btn { width: 100%; }
+            .status-text { max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
         }
     </style>
 </head>
 <body>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <h1>網站捷徑</h1>
+            </div>
+            <div class="top-actions">
+                <div class="status" id="statusBadge" aria-live="polite">
+                    <span class="dot" id="statusDot"></span>
+                    <span class="status-text" id="statusText">待連線</span>
+                </div>
+                <button class="icon-btn" id="refreshBtn" onclick="fetchLinks()" title="重新整理" aria-label="重新整理">
+                    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                </button>
+                <button class="icon-btn" onclick="toggleAuthPanel()" title="設定" aria-label="設定">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+            </div>
+        </header>
 
-    <h1>網站捷徑</h1>
-    <div class="status-bar">
-        <span id="statusBadge" class="status-badge">⚪ 等待金鑰</span>
+        <section id="authPanel" class="card auth-panel" style="display: none;">
+            <div class="auth-grid">
+                <div class="field">
+                    <label for="ghOwner">帳號</label>
+                    <input type="text" id="ghOwner" value="wu0205n" autocomplete="username">
+                </div>
+                <div class="field">
+                    <label for="ghRepo">資料庫</label>
+                    <input type="text" id="ghRepo" value="My_Private_DB">
+                </div>
+                <div class="field">
+                    <label for="ghToken">Token</label>
+                    <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="current-password">
+                </div>
+            </div>
+            <div class="auth-actions">
+                <button class="btn btn-primary" onclick="saveAuthAndLoad()">連線</button>
+                <button class="btn btn-ghost" onclick="clearAuth()">登出</button>
+            </div>
+        </section>
+
+        <main id="mainWorkspace" style="display: none;">
+            <section class="card">
+                <div class="add-row">
+                    <input type="text" id="linkName" placeholder="名稱">
+                    <input type="url" id="linkUrl" placeholder="https://...">
+                    <button class="btn btn-primary" id="addBtn" onclick="addLink()">新增</button>
+                </div>
+            </section>
+
+            <section class="card list-card" id="linkList">
+                <div class="empty">無資料</div>
+            </section>
+        </main>
     </div>
 
-    <button class="auth-toggle" onclick="toggleAuthPanel()">⚙️ 設定</button>
-
-    <div id="authPanel" class="container auth-panel" style="display: none;">
-        <div class="form-group">
-            <label>帳號</label>
-            <input type="text" id="ghOwner" value="wu0205n">
-        </div>
-        <div class="form-group">
-            <label>資料庫</label>
-            <input type="text" id="ghRepo" value="My_Private_DB">
-        </div>
-        <div class="form-group">
-            <label>Token</label>
-            <input type="password" id="ghToken" placeholder="github_pat_...">
-        </div>
-        <button class="btn btn-add" style="background-color: var(--secondary-btn);" onclick="saveAuthAndLoad()">連線</button>
-        <button class="btn btn-logout" onclick="clearAuth()">登出</button>
-    </div>
-
-    <div id="mainWorkspace" style="display: none;">
-        <div class="container">
-            <div class="form-group">
-                <input type="text" id="linkName" placeholder="名稱">
-            </div>
-            <div class="form-group">
-                <input type="url" id="linkUrl" placeholder="https://...">
-            </div>
-            <button class="btn btn-add" onclick="addLink()">新增</button>
-        </div>
-
-        <div class="container">
-            <div class="list-header">
-                <strong style="font-size: 20px;">清單</strong>
-                <button class="btn btn-sync" onclick="fetchLinks()">重新整理</button>
-            </div>
-            <div id="linkList">
-                <div style="text-align: center; color: var(--hint-color); padding: 16px;">無資料</div>
-            </div>
-        </div>
-    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
         const FILE_PATH = 'links.json';
         let linksData = [];
         let currentFileSha = null;
+        let isBusy = false;
+        let toastTimer = null;
 
         function utf8ToBase64(str) {
             const bytes = new TextEncoder().encode(str);
@@ -245,10 +415,33 @@
             return new TextDecoder().decode(bytes);
         }
 
-        function setStatus(text, color = '#e0e0e0') {
-            const badge = document.getElementById('statusBadge');
-            badge.textContent = text;
-            badge.style.color = color;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        function setStatus(text, tone = 'muted') {
+            const colors = {
+                muted: 'var(--muted)',
+                ok: 'var(--green)',
+                sync: 'var(--accent)',
+                warn: 'var(--amber)',
+                err: 'var(--red)'
+            };
+            const color = colors[tone] || colors.muted;
+            document.getElementById('statusText').textContent = text;
+            document.getElementById('statusDot').style.background = color;
+        }
+
+        function setBusy(flag) {
+            isBusy = flag;
+            const addBtn = document.getElementById('addBtn');
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (addBtn) addBtn.disabled = flag;
+            if (refreshBtn) refreshBtn.disabled = flag;
         }
 
         function toggleAuthPanel() {
@@ -270,7 +463,7 @@
             const token = document.getElementById('ghToken').value.trim();
 
             if (!owner || !repo || !token) {
-                alert('請填寫完整');
+                showToast('請填寫完整');
                 return;
             }
 
@@ -290,21 +483,23 @@
             currentFileSha = null;
             document.getElementById('mainWorkspace').style.display = 'none';
             document.getElementById('authPanel').style.display = 'block';
-            setStatus('🔒 已登出', '#f39c12');
+            setStatus('已登出', 'warn');
         }
 
         async function fetchLinks() {
+            if (isBusy) return;
             const cfg = getConfig();
             const workspace = document.getElementById('mainWorkspace');
 
             if (!cfg.token) {
                 workspace.style.display = 'none';
                 document.getElementById('authPanel').style.display = 'block';
-                setStatus('🔒 未驗證', '#f39c12');
+                setStatus('未連線', 'warn');
                 return;
             }
 
-            setStatus('🔄 同步中...', '#3498db');
+            setBusy(true);
+            setStatus('同步中', 'sync');
             const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}?t=${Date.now()}`;
 
             try {
@@ -320,7 +515,7 @@
                     currentFileSha = null;
                     workspace.style.display = 'block';
                     renderLinks();
-                    setStatus('🟢 已連線', '#2ecc71');
+                    setStatus('已連線', 'ok');
                     return;
                 }
 
@@ -331,26 +526,32 @@
                 const data = await res.json();
                 currentFileSha = data.sha;
                 const decodedStr = base64ToUtf8(data.content);
-                linksData = JSON.parse(decodedStr);
+                const parsed = JSON.parse(decodedStr);
+                linksData = Array.isArray(parsed) ? parsed : [];
                 workspace.style.display = 'block';
                 renderLinks();
-                setStatus('🟢 已同步', '#2ecc71');
+                setStatus('已同步', 'ok');
             } catch (err) {
                 console.error(err);
                 workspace.style.display = 'none';
                 document.getElementById('authPanel').style.display = 'block';
-                setStatus('❌ 失敗：' + err.message, '#e74c3c');
+                setStatus('失敗', 'err');
+                showToast(`連線失敗：${err.message}`);
+            } finally {
+                setBusy(false);
             }
         }
 
         async function pushLinks(newLinks, actionMsg) {
+            if (isBusy) return false;
             const cfg = getConfig();
             if (!cfg.token) {
-                alert('請先輸入 Token');
-                return;
+                showToast('請先連線');
+                return false;
             }
 
-            setStatus('⏳ 儲存中...', '#f39c12');
+            setBusy(true);
+            setStatus('儲存中', 'warn');
             const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}`;
             const jsonStr = JSON.stringify(newLinks, null, 2);
             const base64Content = utf8ToBase64(jsonStr);
@@ -382,35 +583,67 @@
                 currentFileSha = result.content.sha;
                 linksData = newLinks;
                 renderLinks();
-                setStatus('🟢 已同步', '#2ecc71');
+                setStatus('已同步', 'ok');
+                return true;
             } catch (err) {
                 console.error(err);
-                setStatus('❌ 失敗：' + err.message, '#e74c3c');
-                alert('儲存失敗');
+                setStatus('失敗', 'err');
+                showToast(`儲存失敗：${err.message}`);
+                return false;
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        function formatHost(url) {
+            try {
+                const u = new URL(url);
+                const path = u.pathname === '/' ? '' : u.pathname.replace(/\/$/, '');
+                return u.host + path;
+            } catch {
+                return url;
             }
         }
 
         function renderLinks() {
             const listDiv = document.getElementById('linkList');
+            listDiv.innerHTML = '';
+
             if (!linksData || linksData.length === 0) {
-                listDiv.innerHTML = '<div style="text-align: center; color: var(--hint-color); padding: 16px;">無資料</div>';
+                const empty = document.createElement('div');
+                empty.className = 'empty';
+                empty.textContent = '無資料';
+                listDiv.appendChild(empty);
                 return;
             }
 
-            listDiv.innerHTML = '';
             linksData.forEach((item, index) => {
                 const row = document.createElement('div');
-                row.className = 'link-item';
+                row.className = 'link-row';
 
                 const a = document.createElement('a');
+                a.className = 'link-main';
                 a.href = item.url;
                 a.target = '_blank';
                 a.rel = 'noopener noreferrer';
-                a.textContent = item.name;
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'link-name';
+                nameEl.textContent = item.name;
+
+                const hostEl = document.createElement('span');
+                hostEl.className = 'link-host';
+                hostEl.textContent = formatHost(item.url);
+
+                a.appendChild(nameEl);
+                a.appendChild(hostEl);
 
                 const delBtn = document.createElement('button');
-                delBtn.className = 'btn btn-del';
-                delBtn.textContent = '刪除';
+                delBtn.className = 'del-btn';
+                delBtn.type = 'button';
+                delBtn.title = '刪除';
+                delBtn.setAttribute('aria-label', `刪除 ${item.name}`);
+                delBtn.textContent = '×';
                 delBtn.onclick = () => deleteLink(index);
 
                 row.appendChild(a);
@@ -419,14 +652,15 @@
             });
         }
 
-        function addLink() {
+        async function addLink() {
+            if (isBusy) return;
             const nameInput = document.getElementById('linkName');
             const urlInput = document.getElementById('linkUrl');
             const name = nameInput.value.trim();
             let url = urlInput.value.trim();
 
             if (!name || !url) {
-                alert('請填寫名稱與網址');
+                showToast('請填寫名稱與網址');
                 return;
             }
             if (!/^https?:\/\//i.test(url)) {
@@ -434,22 +668,40 @@
             }
 
             const updated = [...linksData, { name, url }];
-            nameInput.value = '';
-            urlInput.value = '';
-            pushLinks(updated, `Add link: ${name}`);
+            const ok = await pushLinks(updated, `Add link: ${name}`);
+            if (ok) {
+                nameInput.value = '';
+                urlInput.value = '';
+                nameInput.focus();
+            }
         }
 
         function deleteLink(index) {
+            if (isBusy) return;
             const target = linksData[index];
-            if (!confirm(`刪除「${target.name}」？`)) return;
+            if (!target || !confirm(`刪除「${target.name}」？`)) return;
             const updated = linksData.filter((_, i) => i !== index);
             pushLinks(updated, `Delete link: ${target.name}`);
         }
 
-        document.getElementById('linkUrl').addEventListener('keypress', function(e) {
+        document.getElementById('linkName').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('linkUrl').focus();
+            }
+        });
+
+        document.getElementById('linkUrl').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 addLink();
+            }
+        });
+
+        document.getElementById('ghToken').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveAuthAndLoad();
             }
         });
 
