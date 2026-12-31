@@ -323,6 +323,11 @@
             transform: translateX(-50%) translateY(0);
         }
 
+        .readonly .write-only,
+        .readonly .del-btn {
+            display: none !important;
+        }
+
         @media (max-width: 640px) {
             body { padding: 14px 12px 32px; }
             .auth-grid { grid-template-columns: 1fr; }
@@ -374,7 +379,7 @@
         </section>
 
         <main id="mainWorkspace" style="display: none;">
-            <section class="card">
+            <section class="card write-only">
                 <div class="add-row">
                     <input type="text" id="linkName" placeholder="名稱">
                     <input type="url" id="linkUrl" placeholder="https://...">
@@ -395,7 +400,13 @@
         let linksData = [];
         let currentFileSha = null;
         let isBusy = false;
+        let isReadOnly = false;
         let toastTimer = null;
+
+        function setReadOnly(flag) {
+            isReadOnly = flag;
+            document.body.classList.toggle('readonly', flag);
+        }
 
         function utf8ToBase64(str) {
             const bytes = new TextEncoder().encode(str);
@@ -479,11 +490,9 @@
             if (!confirm('確定登出？')) return;
             localStorage.removeItem('gh_token');
             document.getElementById('ghToken').value = '';
-            linksData = [];
             currentFileSha = null;
-            document.getElementById('mainWorkspace').style.display = 'none';
-            document.getElementById('authPanel').style.display = 'block';
-            setStatus('已登出', 'warn');
+            document.getElementById('authPanel').style.display = 'none';
+            fetchLinks();
         }
 
         async function fetchLinks() {
@@ -492,12 +501,41 @@
             const workspace = document.getElementById('mainWorkspace');
 
             if (!cfg.token) {
-                workspace.style.display = 'none';
-                document.getElementById('authPanel').style.display = 'block';
-                setStatus('未連線', 'warn');
+                setReadOnly(true);
+                setBusy(true);
+                setStatus('讀取中', 'sync');
+                const rawUrl = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/${FILE_PATH}?t=${Date.now()}`;
+                try {
+                    const res = await fetch(rawUrl);
+                    if (res.status === 404) {
+                        linksData = [];
+                        currentFileSha = null;
+                        workspace.style.display = 'block';
+                        renderLinks();
+                        setStatus('唯讀', 'muted');
+                        return;
+                    }
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    const parsed = await res.json();
+                    currentFileSha = null;
+                    linksData = Array.isArray(parsed) ? parsed : [];
+                    workspace.style.display = 'block';
+                    renderLinks();
+                    setStatus('唯讀', 'muted');
+                } catch (err) {
+                    console.error(err);
+                    workspace.style.display = 'none';
+                    setStatus('失敗', 'err');
+                    showToast(`讀取失敗：${err.message}`);
+                } finally {
+                    setBusy(false);
+                }
                 return;
             }
 
+            setReadOnly(false);
             setBusy(true);
             setStatus('同步中', 'sync');
             const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}?t=${Date.now()}`;
@@ -543,7 +581,7 @@
         }
 
         async function pushLinks(newLinks, actionMsg) {
-            if (isBusy) return false;
+            if (isBusy || isReadOnly) return false;
             const cfg = getConfig();
             if (!cfg.token) {
                 showToast('請先連線');
@@ -653,7 +691,7 @@
         }
 
         async function addLink() {
-            if (isBusy) return;
+            if (isBusy || isReadOnly) return;
             const nameInput = document.getElementById('linkName');
             const urlInput = document.getElementById('linkUrl');
             const name = nameInput.value.trim();
@@ -677,7 +715,7 @@
         }
 
         function deleteLink(index) {
-            if (isBusy) return;
+            if (isBusy || isReadOnly) return;
             const target = linksData[index];
             if (!target || !confirm(`刪除「${target.name}」？`)) return;
             const updated = linksData.filter((_, i) => i !== index);
